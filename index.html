@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomic Habits</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#eef2f7;margin:0;padding:20px;}
+.container{max-width:900px;margin:auto;}
+header{text-align:center;margin-bottom:20px;}
+header h1{margin:0;font-size:36px;font-weight:800;}
+.card{background:white;padding:20px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,0.08);margin-bottom:20px;}
+.section-title{font-weight:bold;margin-bottom:10px;border-left:4px solid #2c7be5;padding-left:8px;}
+.task{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #f0f0f0;}
+.task input{margin-right:10px;width:18px;height:18px;}
+.nav{display:flex;gap:10px;margin-bottom:20px;}
+.nav button{flex:1;padding:12px;border:none;border-radius:10px;background:#2c7be5;color:white;font-weight:bold;cursor:pointer;}
+.progress{text-align:center;font-weight:bold;margin-top:10px;}
+button.action{width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:#28a745;color:white;font-size:15px;cursor:pointer;}
+button.reset{background:#dc3545;}
+.hidden{display:none;}
+textarea{width:100%;padding:10px;border-radius:10px;border:1px solid #ccc;resize:none;}
+table{width:100%;border-collapse:collapse;margin-top:15px;}
+th,td{border:1px solid #ddd;padding:8px;text-align:center;}
+th{background:#f4f6f9;}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>ATOMIC HABITS</h1>
+<p id="todayDate"></p>
+</header>
+
+<div class="nav">
+<button onclick="showToday()">Today</button>
+<button onclick="showProgress()">Weekly</button>
+</div>
+
+<div id="todayPage"></div>
+
+<div id="progressPage" class="hidden">
+<div class="card">
+<div class="section-title">Weekly Tracking Sheet</div>
+<table id="weeklyTable"></table>
+</div>
+</div>
+</div>
+
+<script>
+const routines=[
+"Wake up at fixed time",
+"Make bed immediately",
+"Brush + bath",
+"Dress properly",
+"10 min room reset",
+"60–90 min study",
+"Leave for work prepared",
+"Teach with focus",
+"Avoid unnecessary mobile",
+"5–10 min revision",
+"30-minute walk",
+"Light refresh",
+"45–60 min study",
+"Night revision",
+"Prepare clothes",
+"5-min room reset",
+"Write tomorrow tasks",
+"Sleep on time"
+];
+
+function getToday(){
+return new Date().toISOString().split('T')[0];
+}
+
+function renderToday(){
+const today=getToday();
+document.getElementById("todayDate").innerText="Date: "+today;
+
+const container=document.getElementById("todayPage");
+container.innerHTML="";
+
+const card=document.createElement("div");
+card.className="card";
+
+routines.forEach((task,i)=>{
+const div=document.createElement("div");
+div.className="task";
+
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.checked=localStorage.getItem(today+"-task-"+i)==="true";
+
+checkbox.addEventListener("change",()=>{
+localStorage.setItem(today+"-task-"+i,checkbox.checked);
+updateProgress();
+});
+
+const label=document.createElement("label");
+label.textContent=task;
+
+
+div.appendChild(checkbox);
+div.appendChild(label);
+card.appendChild(div);
+});
+
+const progress=document.createElement("div");
+progress.className="progress";
+progress.id="progress";
+card.appendChild(progress);
+
+const title=document.createElement("div");
+title.className="section-title";
+title.innerText="Tomorrow's Top 3 Tasks";
+card.appendChild(title);
+
+const textarea=document.createElement("textarea");
+textarea.id="tomorrowBox";
+textarea.rows=4;
+textarea.value=localStorage.getItem(today+"-tomorrow")||"";
+textarea.addEventListener("input",()=>{
+localStorage.setItem(today+"-tomorrow",textarea.value);
+});
+card.appendChild(textarea);
+
+container.appendChild(card);
+updateProgress();
+}
+
+function updateProgress(){
+const today=getToday();
+let done=0;
+routines.forEach((_,i)=>{
+if(localStorage.getItem(today+"-task-"+i)==="true") done++;
+});
+const percent=Math.round((done/routines.length)*100);
+document.getElementById("progress").innerText="Overall Progress: "+percent+"%";
+}
+
+function showToday(){
+document.getElementById("todayPage").classList.remove("hidden");
+document.getElementById("progressPage").classList.add("hidden");
+}
+
+function showProgress(){
+document.getElementById("todayPage").classList.add("hidden");
+document.getElementById("progressPage").classList.remove("hidden");
+renderWeekly();
+}
+
+function renderWeekly(){
+const table=document.getElementById("weeklyTable");
+table.innerHTML="";
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let header="<tr><th>Habit</th>";
+days.forEach(d=>header+=`<th>${d}</th>`);
+header+="</tr>";
+table.innerHTML+=header;
+
+const habits=["Morning study","Walk","Clean room","Night revision"];
+habits.forEach((habit,h)=>{
+let row=`<tr><td>${habit}</td>`;
+days.forEach((day,d)=>{
+let key=`weekly-${h}-${d}`;
+let checked=localStorage.getItem(key)==="true";
+row+=`<td><input type='checkbox' ${checked?"checked":""} onchange="localStorage.setItem('${key}', this.checked)"></td>`;
+});
+row+="</tr>";
+table.innerHTML+=row;
+});
+}
+
+window.onload=renderToday;
+</script>
+</body>
+</html>
